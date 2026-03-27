@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "founder-assistant"
+version = "0.1.0"
+description = "Thin local founder assistant with file-based memory and CLI."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+founder-assistant = "founder_assistant.cli:main"
+
+[tool.setuptools]
+packages = ["founder_assistant"]
