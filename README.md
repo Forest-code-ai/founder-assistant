@@ -144,3 +144,68 @@ python -m unittest discover -s tests -p "test_*.py"
 - No email/calendar integrations in v0.1.
 - No web UI in v0.1.
 - No autonomous agent loops in v0.1.
+
+## Safe Local Agent Runner (Bounded)
+This project now includes a bounded local task runner that uses Ollama for planning only.
+
+Safety boundaries:
+- Planner only: Ollama cannot execute tools directly.
+- One queued task per run.
+- All plans/actions are JSON schema-validated and policy-validated.
+- No arbitrary shell execution (named allowlisted commands only).
+- No unrestricted browser access (allowlisted browser job + public URL policy).
+- Human approval required for external/network browser actions.
+- No outbound communication features like email/calendar.
+- Every run is logged.
+
+Queue folders (created automatically under `runtime_memory/task_queue/`):
+- `pending/`
+- `running/`
+- `done/`
+- `failed/`
+
+### Allowed tools
+- `safe_command` with allowlisted names:
+  - `founder_daily_brief`
+  - `founder_weekly_review`
+  - `founder_show_commitments`
+  - `git_status_repo`
+  - `list_runtime_memory`
+- `browser` with allowlisted job:
+  - `open_public_url` (captures page title, screenshot, text summary)
+
+### Task file example
+Drop a JSON task into `runtime_memory/task_queue/pending/`:
+
+```json
+{
+  "task_id": "task-001",
+  "created_at": "2026-03-27T14:00:00",
+  "prompt": "Generate daily founder brief",
+  "approved_external_actions": []
+}
+```
+
+If a plan contains browser actions, explicitly approve action ids:
+
+```json
+{
+  "task_id": "task-002",
+  "created_at": "2026-03-27T14:05:00",
+  "prompt": "Open https://example.com and capture screenshot",
+  "approved_external_actions": ["a1"]
+}
+```
+
+### Run one safe cycle
+```bash
+python -m founder_assistant.agent_runner.runner \
+  --queue-root runtime_memory/task_queue \
+  --memory-root runtime_memory \
+  --repo-root .
+```
+
+Cron wrapper:
+```bash
+./scripts/run_agent_cycle.sh
+```

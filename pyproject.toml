@@ -12,6 +12,7 @@ dependencies = []
 
 [project.scripts]
 founder-assistant = "founder_assistant.cli:main"
+founder-agent-runner = "founder_assistant.agent_runner.runner:main"
 
 [tool.setuptools]
-packages = ["founder_assistant"]
+packages = ["founder_assistant", "founder_assistant.agent_runner"]
